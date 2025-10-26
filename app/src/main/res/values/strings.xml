@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cleanphone</string>
+    
+    <!-- Welcome Screen -->
+    <string name="welcome_title">Dear Friend,</string>
+    <string name="welcome_message">this phone will help you, like many others, live a happier and more focused life.\n\nI wish you nothing but the best.\nGood luck.\n\nWhatever you\'re facing right now,\nI know you can overcome it.\nStay strong.</string>
+    <string name="welcome_signature">~With love,</string>
+    <string name="welcome_founder">Founder</string>
+    <string name="btn_continue">Continue</string>
+    
+    <!-- Tutorial Screen -->
+    <string name="tutorial_title">Block apps &amp; websites\nwith 3 steps:</string>
+    <string name="tutorial_step1">Create Blockgroups</string>
+    <string name="tutorial_step2">Set rules for each group</string>
+    <string name="tutorial_step3">Add desired apps</string>
+    
+    <!-- Blockgroups Screen -->
+    <string name="blockgroups_title">Blockgroups</string>
+    <string name="add_group">Add group</string>
+    <string name="group_essential">Everything except\nessential apps</string>
+    <string name="group_social">Social Media</string>
+    <string name="group_porn">Pornography</string>
+    <string name="group_social_porn">Social Media &amp;\nPornography</string>
+    
+    <!-- Group Config Screen -->
+    <string name="add_apps">Add apps</string>
+    <string name="add_websites">Add websites</string>
+    <string name="rule_open_each">Open each app</string>
+    <string name="rule_times">times</string>
+    <string name="rule_for">for</string>
+    <string name="rule_minutes">minutes</string>
+    <string name="rule_lock">I can not change these settings for</string>
+    <string name="rule_days">amount of days</string>
+    <string name="btn_save">Save</string>
+    
+    <!-- App Selector Dialog -->
+    <string name="all_apps_categories">Alle Apps &amp; Kategorien</string>
+    <string name="social_networks">Soziale Netze</string>
+    <string name="games">Spiele</string>
+    <string name="entertainment">Unterhaltung</string>
+    <string name="education">Bildung</string>
+    
+    <!-- Website Dialog -->
+    <string name="enter_urls">Enter URLs</string>
+    <string name="url_hint">Enter website URL</string>
+
+    <!-- Accessibility Service -->
+    <string name="accessibility_service_description">Cleanphone Accessibility Service monitors app usage to enforce blocking rules and help you stay focused.</string>
+</resources>

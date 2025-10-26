@@ -1,0 +1,467 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    background: linear-gradient(180deg, #1a0a3e 0%, #2d1b69 100%);
+    color: white;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.screen {
+    display: none;
+    min-height: 100vh;
+    padding: 40px 30px 100px;
+    position: relative;
+}
+
+.screen.active {
+    display: flex;
+    flex-direction: column;
+}
+
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Welcome Screen */
+.greeting {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 40px;
+}
+
+.message {
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    font-weight: 300;
+}
+
+.signature {
+    font-size: 18px;
+    margin-top: 40px;
+    margin-bottom: 80px;
+}
+
+.founder-section {
+    margin-top: auto;
+}
+
+.founder-text {
+    font-size: 20px;
+    margin-bottom: 30px;
+}
+
+.logo-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 40px;
+}
+
+.logo {
+    width: 250px;
+    height: auto;
+}
+
+/* Tutorial Screen */
+.title {
+    font-size: 32px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 60px;
+    line-height: 1.3;
+}
+
+.steps-container {
+    display: flex;
+    flex-direction: column;
+    gap: 50px;
+}
+
+.step {
+    text-align: left;
+}
+
+.step-title {
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+/* Blockgroups Screen */
+.add-group-btn {
+    background: white;
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    margin: 0 auto 30px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.add-group-btn:active {
+    transform: scale(0.95);
+}
+
+.add-group-btn .plus-icon {
+    font-size: 40px;
+    color: black;
+    font-weight: 300;
+}
+
+.add-group-btn p {
+    font-size: 12px;
+    color: black;
+    margin-top: 5px;
+}
+
+.groups-container {
+    background: #1a1a1a;
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: 600px;
+    margin: 0 auto;
+    width: 100%;
+    max-height: 400px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Scrollbar styling */
+.groups-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.groups-container::-webkit-scrollbar-track {
+    background: #2a2a2a;
+    border-radius: 10px;
+}
+
+.groups-container::-webkit-scrollbar-thumb {
+    background: #00d4ff;
+    border-radius: 10px;
+}
+
+.groups-container::-webkit-scrollbar-thumb:hover {
+    background: #00ffff;
+}
+
+.group-card {
+    background: #4a4a4a;
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.group-card:active {
+    transform: scale(0.98);
+    background: #5a5a5a;
+}
+
+.group-card p {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+/* Group Config Screen */
+.group-title {
+    background: #3a3a3a;
+    padding: 15px 30px;
+    border-radius: 15px;
+    display: inline-block;
+    margin: 0 auto 40px;
+}
+
+.config-options {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    margin-bottom: 50px;
+}
+
+.option-card {
+    background: #4a4a4a;
+    border-radius: 50%;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.option-card:active {
+    transform: scale(0.95);
+}
+
+.option-card .plus-icon {
+    font-size: 50px;
+    color: white;
+    font-weight: 300;
+    margin-bottom: 10px;
+}
+
+.option-card p {
+    font-size: 14px;
+}
+
+.rules-container {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    max-width: 600px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.rule-card {
+    background: #2a2a2a;
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+}
+
+.rule-card p {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+}
+
+.rule-card p:last-child {
+    margin-bottom: 0;
+}
+
+.editable {
+    color: #00d4ff;
+    font-weight: 600;
+}
+
+.number-input {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid #00d4ff;
+    color: #00d4ff;
+    font-size: 16px;
+    font-weight: 600;
+    width: 60px;
+    text-align: center;
+    padding: 2px 5px;
+    outline: none;
+    font-family: inherit;
+}
+
+.number-input::placeholder {
+    color: #00d4ff;
+    opacity: 0.5;
+}
+
+.number-input:focus {
+    border-bottom-color: #00ffff;
+    background: rgba(0, 212, 255, 0.1);
+}
+
+/* Remove number input arrows */
+.number-input::-webkit-outer-spin-button,
+.number-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.number-input[type=number] {
+    -moz-appearance: textfield;
+}
+
+/* Continue Button */
+.continue-btn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: white;
+    color: black;
+    border: none;
+    border-radius: 25px;
+    padding: 15px 40px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.continue-btn:active {
+    transform: scale(0.95);
+}
+
+/* Dialogs */
+.dialog {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.dialog.active {
+    display: flex;
+}
+
+.dialog-content {
+    background: #3a3a3a;
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.dialog-content h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+.app-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.app-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: #2a2a2a;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.app-item input[type="checkbox"] {
+    margin-right: 15px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.app-item span {
+    font-size: 16px;
+}
+
+.url-input {
+    width: 100%;
+    padding: 15px;
+    border-radius: 10px;
+    border: 2px solid #00d4ff;
+    background: #2a2a2a;
+    color: white;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.url-input::placeholder {
+    color: #888;
+}
+
+.url-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.url-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: #2a2a2a;
+    border-radius: 10px;
+}
+
+.url-item input[type="checkbox"] {
+    margin-right: 15px;
+    width: 20px;
+    height: 20px;
+}
+
+.save-btn {
+    width: 100%;
+    background: white;
+    color: black;
+    border: none;
+    border-radius: 15px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.save-btn:active {
+    transform: scale(0.98);
+}
+
+.cancel-btn {
+    width: 100%;
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+    border-radius: 15px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+    margin-top: 10px;
+}
+
+.cancel-btn:active {
+    transform: scale(0.98);
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    .screen {
+        padding: 30px 20px 80px;
+    }
+    
+    .title {
+        font-size: 26px;
+    }
+    
+    .config-options {
+        flex-direction: row;
+        gap: 20px;
+    }
+    
+    .option-card {
+        width: 100px;
+        height: 100px;
+    }
+}

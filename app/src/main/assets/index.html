@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Cleanphone</title>
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="screen active">
+        <div class="content">
+            <h1 class="greeting">Dear Friend,</h1>
+            
+            <p class="message">
+                this phone will help you, like many others, live a<br>
+                happier and more focused life.
+            </p>
+            
+            <p class="message">I wish you nothing but the best.</p>
+            <p class="message">Good luck.</p>
+            <p class="message">Whatever you're facing right now,</p>
+            <p class="message">I know you can overcome it.</p>
+            <p class="message">Stay strong.</p>
+            
+            <p class="signature">~With love,</p>
+            
+            <div class="founder-section">
+                <p class="founder-text">Founder</p>
+                <div class="logo-container">
+                    <svg class="logo" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M 40 70 Q 30 50, 40 30 Q 50 10, 70 20 Q 90 30, 80 50 Q 70 70, 50 60 Z" fill="#00d4ff" opacity="0.8"/>
+                        <path d="M 60 75 Q 50 55, 60 35 Q 70 15, 90 25 Q 110 35, 100 55 Q 90 75, 70 65 Z" fill="#00d4ff" opacity="0.6"/>
+                        <text x="120" y="55" font-family="Arial, sans-serif" font-size="18" fill="white" font-weight="bold">CLEANPHONE</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <button class="continue-btn" onclick="nextScreen('tutorialScreen')">Continue</button>
+    </div>
+
+    <!-- Tutorial Screen -->
+    <div id="tutorialScreen" class="screen">
+        <div class="content">
+            <h1 class="title">Block apps & websites<br>with 3 steps:</h1>
+            
+            <div class="steps-container">
+                <div class="step">
+                    <h2 class="step-title">Create Blockgroups</h2>
+                </div>
+                
+                <div class="step">
+                    <h2 class="step-title">Set rules for each group</h2>
+                </div>
+                
+                <div class="step">
+                    <h2 class="step-title">Add desired apps</h2>
+                </div>
+            </div>
+        </div>
+        
+        <button class="continue-btn" onclick="nextScreen('blockgroupsScreen')">Continue</button>
+    </div>
+
+    <!-- Blockgroups Screen -->
+    <div id="blockgroupsScreen" class="screen">
+        <div class="content">
+            <h1 class="title">Blockgroups</h1>
+            
+            <div class="add-group-btn" onclick="showAddGroupDialog()">
+                <div class="plus-icon">+</div>
+                <p>Add group</p>
+            </div>
+            
+            <div class="groups-container" id="groupsContainer">
+                <div class="group-card" onclick="Android.openGroupConfig('Everything except essential apps')">
+                    <p>Everything except<br>essential apps</p>
+                </div>
+                
+                <div class="group-card" onclick="Android.openGroupConfig('Social Media')">
+                    <p>Social Media</p>
+                </div>
+                
+                <div class="group-card" onclick="Android.openGroupConfig('Pornography')">
+                    <p>Pornography</p>
+                </div>
+                
+                <div class="group-card" onclick="Android.openGroupConfig('Social Media & Pornography')">
+                    <p>Social Media &<br>Pornography</p>
+                </div>
+            </div>
+        </div>
+        
+        <button class="continue-btn" onclick="alert('Setup complete! ✅')">Continue</button>
+    </div>
+
+    <!-- Group Config Screen -->
+    <div id="groupConfigScreen" class="screen">
+        <div class="content">
+            <h1 class="title group-title" id="groupTitle">Social Media</h1>
+            
+            <div class="config-options">
+                <div class="option-card" onclick="showAppSelector()">
+                    <div class="plus-icon">+</div>
+                    <p>Add apps</p>
+                </div>
+                
+                <div class="option-card" onclick="showWebsiteInput()">
+                    <div class="plus-icon">+</div>
+                    <p>Add websites</p>
+                </div>
+            </div>
+            
+            <div class="rules-container">
+                <div class="rule-card">
+                    <p>Open each app <input type="number" class="number-input" placeholder="0" min="0" id="timesInput"> times</p>
+                    <p>for <input type="number" class="number-input" placeholder="0" min="0" id="minutesInput"> minutes</p>
+                </div>
+                
+                <div class="rule-card">
+                    <p>I can not change these settings for</p>
+                    <p><input type="number" class="number-input" placeholder="0" min="0" id="daysInput"> amount of days</p>
+                </div>
+            </div>
+        </div>
+        
+        <button class="continue-btn" onclick="nextScreen('blockgroupsScreen')">Continue</button>
+    </div>
+
+    <!-- App Selector Dialog -->
+    <div id="appSelectorDialog" class="dialog">
+        <div class="dialog-content">
+            <h2>Select Apps</h2>
+            <div class="app-list">
+                <label class="app-item">
+                    <input type="checkbox" name="app">
+                    <span>📱 All Apps & Categories</span>
+                </label>
+                <label class="app-item">
+                    <input type="checkbox" name="app">
+                    <span>📱 Social Networks</span>
+                </label>
+                <label class="app-item">
+                    <input type="checkbox" name="app">
+                    <span>🔴 BeReal.</span>
+                </label>
+                <label class="app-item">
+                    <input type="checkbox" name="app">
+                    <span>💬 Discord</span>
+                </label>
+                <label class="app-item">
+                    <input type="checkbox" name="app">
+                    <span>📹 FaceTime</span>
+                </label>
+                <label class="app-item">
+                    <input type="checkbox" name="app">
+                    <span>📷 Instagram</span>
+                </label>
+                <label class="app-item">
+                    <input type="checkbox" name="app">
+                    <span>💬 Messages</span>
+                </label>
+                <label class="app-item">
+                    <input type="checkbox" name="app">
+                    <span>🔵 Signal</span>
+                </label>
+                <label class="app-item">
+                    <input type="checkbox" name="app">
+                    <span>🎵 TikTok</span>
+                </label>
+                <label class="app-item">
+                    <input type="checkbox" name="app">
+                    <span>💚 WhatsApp</span>
+                </label>
+            </div>
+            <button class="save-btn" onclick="closeDialog('appSelectorDialog')">Save</button>
+        </div>
+    </div>
+
+    <!-- Website Input Dialog -->
+    <div id="websiteInputDialog" class="dialog">
+        <div class="dialog-content">
+            <h2>Enter URLs</h2>
+            <input type="text" class="url-input" placeholder="Enter website URL...">
+            <div class="url-list">
+                <div class="url-item">
+                    <input type="checkbox" checked>
+                    <span>login.free-now.com</span>
+                </div>
+                <div class="url-item">
+                    <input type="checkbox" checked>
+                    <span>www.airbnb.com</span>
+                </div>
+                <div class="url-item">
+                    <input type="checkbox" checked>
+                    <span>www.airbnb.de</span>
+                </div>
+            </div>
+            <button class="save-btn" onclick="closeDialog('websiteInputDialog')">Save</button>
+        </div>
+    </div>
+
+    <!-- Add Group Dialog -->
+    <div id="addGroupDialog" class="dialog">
+        <div class="dialog-content">
+            <h2>Create New Group</h2>
+            <input type="text" class="url-input" id="newGroupInput" placeholder="Enter group name...">
+            <button class="save-btn" onclick="addNewGroup()">Create Group</button>
+            <button class="cancel-btn" onclick="closeDialog('addGroupDialog')">Cancel</button>
+        </div>
+    </div>
+
+    <script src="app.js?v=4"></script>
+</body>
+</html>

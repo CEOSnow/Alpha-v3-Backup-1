@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test</title>
+    <style>
+        body { background: #1a0a3e; color: white; font-size: 24px; text-align: center; padding: 50px; }
+    </style>
+</head>
+<body>
+    <h1>WebView Test</h1>
+    <p>Wenn du das siehst, funktioniert WebView!</p>
+    <button onclick="testNavigation()">Test Navigation</button>
+    <script>
+        function testNavigation() {
+            if (typeof Android !== 'undefined') {
+                Android.log('Button clicked - Android interface works!');
+            }
+            alert('Navigation test!');
+        }
+    </script>
+</body>
+</html>

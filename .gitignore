@@ -1,0 +1,54 @@
+# Gradle files
+.gradle/
+build/
+*/build/
+.gradletasknamecache
+
+# Local configuration file
+local.properties
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# Android Studio
+*.apk
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+.externalNativeBuild/
+.cxx/
+
+# Android
+captures/
+*.jks
+*.keystore
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Node (for web-app dev)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Python (for local server)
+__pycache__/
+*.pyc
+*.pyo
+
+# Backups
+*.bak
+*.backup
+*~

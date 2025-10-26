@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cleanphone - Group Config</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #1a0a3e 0%, #2d1b69 100%);
+            color: white;
+            margin: 0;
+            padding: 40px 30px 100px;
+            min-height: 100vh;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 32px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .config-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .option-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .option-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .plus-icon {
+            width: 32px;
+            height: 32px;
+            background: #00d4ff;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .option-card p {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .rules-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .rule-item {
+            margin-bottom: 16px;
+        }
+
+        .rule-item p {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+        }
+
+        .number-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #00d4ff;
+            border-radius: 8px;
+            color: white;
+            padding: 8px 12px;
+            font-size: 16px;
+            width: 60px;
+            text-align: center;
+        }
+
+        .button-container {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            right: 24px;
+            display: flex;
+            gap: 12px;
+            z-index: 9999;
+            pointer-events: auto;
+        }
+
+        .continue-btn, .delete-btn {
+            flex: 1;
+            background: #00d4ff;
+            color: #1a0a3e;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            pointer-events: auto;
+            touch-action: manipulation;
+        }
+
+        .delete-btn {
+            background: #ff4444;
+            color: white;
+        }
+
+        .dialog {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .dialog-content {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 90%;
+            max-height: 80%;
+            overflow-y: auto;
+        }
+
+        .dialog h2 {
+            margin-top: 0;
+            color: white;
+        }
+
+        .app-list {
+            margin: 16px 0;
+        }
+
+        .app-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .app-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .app-item input[type="checkbox"] {
+            margin-right: 12px;
+        }
+
+        .save-btn, .cancel-btn {
+            background: #00d4ff;
+            color: #1a0a3e;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+
+        .cancel-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title" id="groupTitle">Social Media</h1>
+
+    <div class="config-section">
+        <div class="option-card" onclick="showAppSelector()">
+            <div class="plus-icon">+</div>
+            <p>Add apps</p>
+        </div>
+    </div>
+
+    <!-- App Selector Dialog -->
+    <div id="appSelectorDialog" class="dialog" style="display: none;">
+        <div class="dialog-content">
+            <h2>Select Apps to Block</h2>
+            <div class="app-list" id="appList">
+                <!-- Apps will be loaded here -->
+            </div>
+            <button class="save-btn" onclick="saveSelectedApps()">Save</button>
+            <button class="cancel-btn" onclick="closeAppSelector()">Cancel</button>
+        </div>
+    </div>
+
+    <div class="rules-section">
+        <div class="rule-item">
+            <p>Max opens per app per day:</p>
+            <p><input type="number" class="number-input" value="5" min="0"> times</p>
+        </div>
+
+        <div class="rule-item">
+            <p>Max minutes per app per day:</p>
+            <p><input type="number" class="number-input" value="30" min="0"> minutes</p>
+        </div>
+
+        <div class="rule-item">
+            <p>Settings lock duration:</p>
+            <p><input type="number" class="number-input" value="0" min="0"> days</p>
+        </div>
+    </div>
+
+    <div class="button-container">
+        <button class="delete-btn" onclick="deleteGroup()">Delete</button>
+        <button class="continue-btn" onclick="saveAndFinish()">Continue</button>
+    </div>
+
+    <script>
+        // Test if Android interface works on load
+        window.onload = function() {
+            if (typeof Android !== 'undefined') {
+                Android.log('Page loaded');
+                // Initialize selectedApps
+                window.selectedApps = [];
+                // Load settings after initialization
+                loadSettings();
+            } else {
+                alert('Android interface not available on load');
+            }
+        };
+
+        function loadSettings() {
+            try {
+                const groupName = window.groupName || 'Social Media';
+                const inputs = document.querySelectorAll('input[type="number"]');
+                inputs[0].value = Android.loadSetting(groupName, 'maxOpensPerDay', '5');
+                inputs[1].value = Android.loadSetting(groupName, 'maxMinutesPerDay', '30');
+                inputs[2].value = Android.loadSetting(groupName, 'lockDays', '0');
+
+                // Load selected apps
+                const selectedAppsJson = Android.loadSetting(groupName, 'apps', '[]');
+                window.selectedApps = JSON.parse(selectedAppsJson);
+            } catch(e) {
+                Android.log('Error loading settings: ' + e.message);
+            }
+        }
+
+        function saveSettings() {
+            try {
+                const groupName = window.groupName || 'Social Media';
+                const inputs = document.querySelectorAll('input[type="number"]');
+                const maxOpensValue = inputs[0].value || '5';
+                const maxMinutesValue = inputs[1].value || '30';
+                const lockDaysValue = inputs[2].value || '0';
+
+                Android.saveSetting(groupName, 'maxOpensPerDay', maxOpensValue);
+                Android.saveSetting(groupName, 'maxMinutesPerDay', maxMinutesValue);
+                Android.saveSetting(groupName, 'lockDays', lockDaysValue);
+                Android.saveSetting(groupName, 'apps', JSON.stringify(window.selectedApps || []));
+
+                // Set group limits for all apps in this group
+                const apps = window.selectedApps || [];
+                if (apps.length > 0) {
+                    apps.forEach(appPackage => {
+                        try {
+                            Android.setGroupLimits(groupName, appPackage, parseInt(maxOpensValue), parseInt(maxMinutesValue));
+                        } catch(e) {
+                            Android.log('Error setting limits for ' + appPackage + ': ' + e.message);
+                        }
+                    });
+                }
+
+                return true;
+            } catch(e) {
+                Android.log('Error saving settings: ' + e.message);
+                return false;
+            }
+        }
+
+        function showAppSelector() {
+            try {
+                const appsJson = Android.getInstalledApps();
+                const apps = JSON.parse(appsJson);
+                const appList = document.getElementById('appList');
+                appList.innerHTML = '';
+
+                apps.forEach(app => {
+                    const item = document.createElement('label');
+                    item.className = 'app-item';
+                    item.innerHTML = `
+                        <input type="checkbox" value="${app.package}" ${window.selectedApps && window.selectedApps.includes(app.package) ? 'checked' : ''}>
+                        <span>${app.name}</span>
+                    `;
+                    appList.appendChild(item);
+                });
+
+                document.getElementById('appSelectorDialog').style.display = 'flex';
+                Android.log('App selector shown');
+            } catch(e) {
+                Android.log('Error showing app selector: ' + e.message);
+            }
+        }
+
+        function closeAppSelector() {
+            document.getElementById('appSelectorDialog').style.display = 'none';
+        }
+
+        function saveSelectedApps() {
+            try {
+                const checkboxes = document.querySelectorAll('#appList input[type="checkbox"]:checked');
+                window.selectedApps = Array.from(checkboxes).map(cb => cb.value);
+                saveSettings();
+                closeAppSelector();
+            } catch(e) {
+                Android.log('Error saving selected apps: ' + e.message);
+            }
+        }
+
+        function saveAndFinish() {
+            try {
+                Android.log('saveAndFinish called');
+                // Save settings first
+                const saved = saveSettings();
+                Android.log('Settings saved: ' + saved);
+
+                // Then go to next group or finish
+                const groupName = window.groupName || 'Social Media';
+                Android.goToNextGroup(groupName);
+            } catch(e) {
+                Android.log('Error in saveAndFinish: ' + e.message);
+                alert('Error: ' + e.message);
+            }
+        }
+
+        function deleteGroup() {
+            try {
+                Android.log('deleteGroup function called');
+                const groupName = window.groupName || 'Social Media';
+                Android.log('Group name: ' + groupName);
+                alert('Delete function called for ' + groupName); // Debug alert
+                
+                // Add confirmation dialog
+                if (confirm('Are you sure you want to delete the group "' + groupName + '"? This will permanently remove the group and all its settings from the app.')) {
+                    Android.log('User confirmed deletion');
+                    Android.deleteGroup(groupName);
+                    Android.log('deleteGroup method called on Android interface');
+                } else {
+                    Android.log('User cancelled deletion');
+                }
+            } catch(e) {
+                Android.log('Error in deleteGroup: ' + e.message);
+                alert('Error: ' + e.message);
+            }
+        }
+
+        // Auto-save when inputs change (removed - now only saves on Continue)
+        // document.addEventListener('input', function(e) {
+        //     if (e.target.type === 'number') {
+        //         saveSettings();
+        //     }
+        // });
+    </script>
+</body>
+</html>
