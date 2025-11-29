@@ -138,7 +138,8 @@
             border-radius: 16px;
             padding: 24px;
             max-width: 90%;
-            max-height: 80%;
+            width: 500px;
+            height: 600px;
             overflow-y: auto;
         }
 
@@ -149,6 +150,13 @@
 
         .app-list {
             margin: 16px 0;
+            height: 400px;
+            width: 100%;
+            min-width: 300px;
+            overflow-y: auto;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
         }
 
         .app-item {
@@ -159,6 +167,8 @@
             border-radius: 8px;
             margin-bottom: 8px;
             cursor: pointer;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         .app-item:hover {
@@ -167,6 +177,27 @@
 
         .app-item input[type="checkbox"] {
             margin-right: 12px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #00d4ff;
+            border-radius: 8px;
+            color: white;
+            padding: 12px 16px;
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.2);
         }
 
         .save-btn, .cancel-btn {
@@ -201,6 +232,7 @@
     <div id="appSelectorDialog" class="dialog" style="display: none;">
         <div class="dialog-content">
             <h2>Select Apps to Block</h2>
+            <input type="text" class="search-input" id="appSearch" placeholder="Search apps..." oninput="filterApps()">
             <div class="app-list" id="appList">
                 <!-- Apps will be loaded here -->
             </div>
@@ -238,6 +270,8 @@
                 Android.log('Page loaded');
                 // Initialize selectedApps
                 window.selectedApps = [];
+                // Initialize allApps for search
+                window.allApps = [];
                 // Load settings after initialization
                 loadSettings();
             } else {
@@ -253,9 +287,23 @@
                 inputs[1].value = Android.loadSetting(groupName, 'maxMinutesPerDay', '30');
                 inputs[2].value = Android.loadSetting(groupName, 'lockDays', '0');
 
+                // Store original lock days value for comparison
+                window.originalLockDays = inputs[2].value;
+
                 // Load selected apps
                 const selectedAppsJson = Android.loadSetting(groupName, 'apps', '[]');
                 window.selectedApps = JSON.parse(selectedAppsJson);
+
+                // Add event listener for lock days confirmation
+                inputs[2].addEventListener('change', function(e) {
+                    const newValue = parseInt(e.target.value) || 0;
+                    const oldValue = parseInt(window.originalLockDays) || 0;
+
+                    // Show confirmation for any change to lock settings
+                    if (newValue !== oldValue) {
+                        showLockConfirmation(newValue);
+                    }
+                });
             } catch(e) {
                 Android.log('Error loading settings: ' + e.message);
             }
@@ -297,20 +345,52 @@
             try {
                 const appsJson = Android.getInstalledApps();
                 const apps = JSON.parse(appsJson);
+                window.allApps = apps; // Store all apps for search
+
+                const appToGroupMapJson = Android.getAppToGroupMap();
+                const appToGroupMap = JSON.parse(appToGroupMapJson);
+                Android.log("App to group map: " + appToGroupMapJson);
+
                 const appList = document.getElementById('appList');
                 appList.innerHTML = '';
+
+                // Clear search field
+                document.getElementById('appSearch').value = '';
 
                 apps.forEach(app => {
                     const item = document.createElement('label');
                     item.className = 'app-item';
+                    
+                    const isChecked = window.selectedApps && window.selectedApps.includes(app.package);
+                    const otherGroupName = appToGroupMap[app.package];
+                    const isDisabled = otherGroupName && otherGroupName !== window.groupName;
+
+                    let disabledAttr = '';
+                    let titleAttr = '';
+                    if (isDisabled) {
+                        disabledAttr = 'disabled';
+                        titleAttr = `This app is already in the '${otherGroupName}' group.`;
+                        item.style.cursor = 'not-allowed';
+                        item.style.opacity = '0.5';
+                    }
+
                     item.innerHTML = `
-                        <input type="checkbox" value="${app.package}" ${window.selectedApps && window.selectedApps.includes(app.package) ? 'checked' : ''}>
-                        <span>${app.name}</span>
+                        <input type="checkbox" value="${app.package}" ${isChecked ? 'checked' : ''} ${disabledAttr} title="${titleAttr}">
+                        <span>${app.name} ${isDisabled ? `(${otherGroupName})` : ''}</span>
                     `;
                     appList.appendChild(item);
                 });
 
+                // Hide main buttons when dialog is open
+                document.querySelector('.button-container').style.display = 'none';
+
                 document.getElementById('appSelectorDialog').style.display = 'flex';
+                
+                // Focus search field for immediate typing
+                setTimeout(() => {
+                    document.getElementById('appSearch').focus();
+                }, 100);
+                
                 Android.log('App selector shown');
             } catch(e) {
                 Android.log('Error showing app selector: ' + e.message);
@@ -319,6 +399,52 @@
 
         function closeAppSelector() {
             document.getElementById('appSelectorDialog').style.display = 'none';
+            // Show main buttons again when dialog is closed
+            document.querySelector('.button-container').style.display = 'flex';
+        }
+
+        function filterApps() {
+            try {
+                const searchTerm = document.getElementById('appSearch').value.toLowerCase();
+                const appList = document.getElementById('appList');
+                appList.innerHTML = '';
+
+                const appToGroupMapJson = Android.getAppToGroupMap();
+                const appToGroupMap = JSON.parse(appToGroupMapJson);
+
+                const filteredApps = window.allApps.filter(app =>
+                    app.name.toLowerCase().includes(searchTerm) ||
+                    app.package.toLowerCase().includes(searchTerm)
+                );
+
+                filteredApps.forEach(app => {
+                    const item = document.createElement('label');
+                    item.className = 'app-item';
+
+                    const isChecked = window.selectedApps && window.selectedApps.includes(app.package);
+                    const otherGroupName = appToGroupMap[app.package];
+                    const isDisabled = otherGroupName && otherGroupName !== window.groupName;
+
+                    let disabledAttr = '';
+                    let titleAttr = '';
+                    if (isDisabled) {
+                        disabledAttr = 'disabled';
+                        titleAttr = `This app is already in the '${otherGroupName}' group.`;
+                        item.style.cursor = 'not-allowed';
+                        item.style.opacity = '0.5';
+                    }
+
+                    item.innerHTML = `
+                        <input type="checkbox" value="${app.package}" ${isChecked ? 'checked' : ''} ${disabledAttr} title="${titleAttr}">
+                        <span>${app.name} ${isDisabled ? `(${otherGroupName})` : ''}</span>
+                    `;
+                    appList.appendChild(item);
+                });
+
+                Android.log('Filtered apps: ' + filteredApps.length + ' of ' + window.allApps.length);
+            } catch(e) {
+                Android.log('Error filtering apps: ' + e.message);
+            }
         }
 
         function saveSelectedApps() {
@@ -353,19 +479,187 @@
                 Android.log('deleteGroup function called');
                 const groupName = window.groupName || 'Social Media';
                 Android.log('Group name: ' + groupName);
-                alert('Delete function called for ' + groupName); // Debug alert
                 
-                // Add confirmation dialog
-                if (confirm('Are you sure you want to delete the group "' + groupName + '"? This will permanently remove the group and all its settings from the app.')) {
-                    Android.log('User confirmed deletion');
-                    Android.deleteGroup(groupName);
-                    Android.log('deleteGroup method called on Android interface');
-                } else {
-                    Android.log('User cancelled deletion');
-                }
+                // Show custom confirmation dialog
+                showDeleteConfirmation(groupName);
             } catch(e) {
                 Android.log('Error in deleteGroup: ' + e.message);
                 alert('Error: ' + e.message);
+            }
+        }
+
+        function showDeleteConfirmation(groupName) {
+            // Create custom dialog
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+            `;
+            
+            dialog.innerHTML = `
+                <div style="
+                    background: rgba(255, 255, 255, 0.95);
+                    border-radius: 16px;
+                    padding: 24px;
+                    max-width: 90%;
+                    text-align: center;
+                    color: #1a0a3e;
+                    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                ">
+                    <h3 style="margin-top: 0; color: #1a0a3e; font-size: 20px; font-weight: bold;">Delete Group</h3>
+                    <p style="margin: 20px 0; line-height: 1.6; color: #333;">
+                        Are you sure you want to delete "${groupName}"?<br>
+                        This will permanently remove the group and all its settings.
+                    </p>
+                    <div style="display: flex; gap: 12px; justify-content: center;">
+                        <button onclick="confirmDelete('${groupName.replace(/'/g, "\\'")}')" style="
+                            background: #ff4444;
+                            color: white;
+                            border: none;
+                            padding: 12px 24px;
+                            border-radius: 8px;
+                            font-weight: bold;
+                            cursor: pointer;
+                            font-size: 16px;
+                        ">Delete</button>
+                        <button onclick="cancelDelete()" style="
+                            background: #666;
+                            color: white;
+                            border: none;
+                            padding: 12px 24px;
+                            border-radius: 8px;
+                            font-weight: bold;
+                            cursor: pointer;
+                            font-size: 16px;
+                        ">Cancel</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(dialog);
+        }
+
+        function showLockConfirmation(days) {
+            // Check if dialog already exists
+            if (document.querySelector('div[style*="rgba(0, 0, 0, 0.8)"]')) {
+                return; // Don't show multiple dialogs
+            }
+
+            // Create custom dialog
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+            `;
+            
+            dialog.innerHTML = `
+                <div style="
+                    background: rgba(255, 255, 255, 0.95);
+                    border-radius: 16px;
+                    padding: 24px;
+                    max-width: 90%;
+                    text-align: center;
+                    color: #1a0a3e;
+                    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                ">
+                    <h3 style="margin-top: 0; color: #1a0a3e; font-size: 20px; font-weight: bold;">Lock Settings</h3>
+                    <p style="margin: 20px 0; line-height: 1.6; color: #333;">
+                        Are you sure you want to lock the settings?<br>
+                        You can't change them for <strong>${days} day${days !== 1 ? 's' : ''}</strong>.
+                    </p>
+                    <div style="display: flex; gap: 12px; justify-content: center;">
+                        <button onclick="confirmLock(${days})" style="
+                            background: #ff6b35;
+                            color: white;
+                            border: none;
+                            padding: 12px 24px;
+                            border-radius: 8px;
+                            font-weight: bold;
+                            cursor: pointer;
+                            font-size: 16px;
+                        ">Lock Settings</button>
+                        <button onclick="cancelLock()" style="
+                            background: #666;
+                            color: white;
+                            border: none;
+                            padding: 12px 24px;
+                            border-radius: 8px;
+                            font-weight: bold;
+                            cursor: pointer;
+                            font-size: 16px;
+                        ">Cancel</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(dialog);
+        }
+
+        function confirmDelete(groupName) {
+            try {
+                Android.log('User confirmed deletion of: ' + groupName);
+                Android.deleteGroup(groupName);
+                Android.log('deleteGroup method called on Android interface');
+            } catch(e) {
+                Android.log('Error in confirmDelete: ' + e.message);
+                alert('Error: ' + e.message);
+            }
+            // Remove dialog
+            document.querySelector('div[style*="rgba(0, 0, 0, 0.8)"]').remove();
+        }
+
+        function cancelDelete() {
+            Android.log('User cancelled deletion');
+            // Remove dialog
+            document.querySelector('div[style*="rgba(0, 0, 0, 0.8)"]').remove();
+        }
+
+        function confirmLock(days) {
+            try {
+                Android.log('User confirmed locking settings for ' + days + ' days');
+                // Update the original value so we don't show the dialog again for this value
+                window.originalLockDays = days.toString();
+                Android.log('Settings lock confirmed for ' + days + ' days');
+            } catch(e) {
+                Android.log('Error in confirmLock: ' + e.message);
+            }
+            // Remove dialog
+            const dialog = document.querySelector('div[style*="rgba(0, 0, 0, 0.8)"]');
+            if (dialog) {
+                dialog.remove();
+            }
+        }
+
+        function cancelLock() {
+            try {
+                Android.log('User cancelled locking settings');
+                // Reset the input field to original value
+                const inputs = document.querySelectorAll('input[type="number"]');
+                inputs[2].value = window.originalLockDays;
+                Android.log('Lock days reset to: ' + window.originalLockDays);
+            } catch(e) {
+                Android.log('Error in cancelLock: ' + e.message);
+            }
+            // Remove dialog
+            const dialog = document.querySelector('div[style*="rgba(0, 0, 0, 0.8)"]');
+            if (dialog) {
+                dialog.remove();
             }
         }
 

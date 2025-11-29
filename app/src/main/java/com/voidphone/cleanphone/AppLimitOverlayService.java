@@ -29,12 +29,16 @@ public class AppLimitOverlayService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        Log.i(TAG, "🎯 onStartCommand called!");
         if (intent != null && intent.hasExtra("packageName")) {
             String packageName = intent.getStringExtra("packageName");
             int maxOpens = intent.getIntExtra("maxOpens", 0);
             int remaining = intent.getIntExtra("remaining", 0);
-
+            
+            Log.i(TAG, "🎯 Received: package=" + packageName + " remaining=" + remaining + " max=" + maxOpens);
             showLimitOverlay(packageName, maxOpens, remaining);
+        } else {
+            Log.e(TAG, "❌ Intent is null or missing packageName!");
         }
         return START_NOT_STICKY;
     }
@@ -80,7 +84,9 @@ public class AppLimitOverlayService extends Service {
         params.y = 0;
 
         try {
+            Log.i(TAG, "🎯 Attempting to add overlay view...");
             windowManager.addView(overlayView, params);
+            Log.i(TAG, "✅ Overlay view added successfully!");
             Log.i(TAG, "🎯 Showing limit overlay for " + appName + ": " + remaining + " openings remaining");
 
             // Auto-hide after 3 seconds
@@ -98,7 +104,7 @@ public class AppLimitOverlayService extends Service {
             }, 3000);
 
         } catch (Exception e) {
-            Log.e(TAG, "Error showing overlay", e);
+            Log.e(TAG, "❌ ERROR showing overlay: " + e.getMessage(), e);
         }
     }
 

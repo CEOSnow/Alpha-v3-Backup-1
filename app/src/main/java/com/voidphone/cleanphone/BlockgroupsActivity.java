@@ -1,375 +1,251 @@
 package com.voidphone.cleanphone;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
+import android.view.View;
+import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import com.voidphone.cleanphone.adapters.BlockGroupAdapter;
+import org.json.JSONArray;
+import org.json.JSONException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class BlockgroupsActivity extends AppCompatActivity {
 
-    private WebView webView;
+    private RecyclerView rvGroupsList;
+    private BlockGroupAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_blockgroups);
+        
+        // Initialize TrueTime for NTP-based lock security
+        TrustedTimeProvider.initialize(this);
+        
+        // Start SimpleAppTracker service if root available
+        startTrackingService();
 
-        // Handle back button using modern API
+        // Handle back button
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (webView != null && webView.canGoBack()) {
-                    webView.goBack();
-                } else {
-                    setEnabled(false);
-                    getOnBackPressedDispatcher().onBackPressed();
-                }
+                moveTaskToBack(true);
             }
         });
 
-        webView = findViewById(R.id.webView);
-        if (webView == null) {
-            android.util.Log.e("BlockgroupsActivity", "WebView not found in layout");
+        rvGroupsList = findViewById(R.id.rvGroupsList);
+        View btnAddGroup = findViewById(R.id.btnAddGroup);
+        View btnContinue = findViewById(R.id.btnContinue);
+
+        if (rvGroupsList == null || btnAddGroup == null || btnContinue == null) {
+            android.util.Log.e("BlockgroupsActivity", "Views not found in layout");
             finish();
             return;
         }
+
+        setupRecyclerView();
+
+        btnAddGroup.setOnClickListener(v -> showAddGroupDialog());
         
-        WebSettings webSettings = webView.getSettings();
-        webSettings.setJavaScriptEnabled(true);
-        webSettings.setDomStorageEnabled(true);
-        webSettings.setAllowFileAccess(true);
-        // Disable cross-origin access for security - only allow same-origin requests
-        webSettings.setAllowFileAccessFromFileURLs(false);
-        webSettings.setAllowUniversalAccessFromFileURLs(false);
-
-        webView.addJavascriptInterface(new Object() {
-            @android.webkit.JavascriptInterface
-            public void log(String message) {
-                android.util.Log.d("WebView", message);
-            }
-
-            @android.webkit.JavascriptInterface
-            public void openGroupConfig(String groupName) {
-                runOnUiThread(() -> {
-                    Intent intent = new Intent(BlockgroupsActivity.this, GroupConfigActivity.class);
-                    intent.putExtra("GROUP_NAME", groupName);
-                    startActivity(intent);
-                    overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-                });
-            }
-
-            @android.webkit.JavascriptInterface
-            public void closeApp() {
-                runOnUiThread(() -> {
-                    moveTaskToBack(true);
-                });
-            }
-
-            @android.webkit.JavascriptInterface
-            public boolean isAccessibilityEnabled() {
-                android.content.Context context = BlockgroupsActivity.this;
-                android.view.accessibility.AccessibilityManager am = (android.view.accessibility.AccessibilityManager) context.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE);
-                if (am == null) {
-                    android.util.Log.e("WebView", "AccessibilityManager is null");
-                    return false;
-                }
-                
-                java.util.List<android.accessibilityservice.AccessibilityServiceInfo> enabledServices = am.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_GENERIC);
-                if (enabledServices == null) {
-                    return false;
-                }
-
-                for (android.accessibilityservice.AccessibilityServiceInfo service : enabledServices) {
-                    if (service.getId().contains("CleanphoneAccessibilityService")) {
-                        return true;
-                    }
-                }
-                return false;
-            }
-
-            @android.webkit.JavascriptInterface
-            public void openAccessibilitySettings() {
-                runOnUiThread(() -> {
-                    try {
-                        android.content.Intent intent = new android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS);
-                        startActivity(intent);
-                    } catch (Exception e) {
-                        android.util.Log.e("WebView", "Error opening accessibility settings", e);
-                    }
-                });
-            }
-
-            @android.webkit.JavascriptInterface
-            public boolean hasUsageStatsPermission() {
-                android.app.usage.UsageStatsManager usm = (android.app.usage.UsageStatsManager) getSystemService(android.content.Context.USAGE_STATS_SERVICE);
-                if (usm == null) {
-                    android.util.Log.e("WebView", "UsageStatsManager is null");
-                    return false;
-                }
-                
-                long time = System.currentTimeMillis();
-                java.util.List<android.app.usage.UsageStats> stats = usm.queryUsageStats(android.app.usage.UsageStatsManager.INTERVAL_DAILY, time - 1000 * 60 * 60, time);
-                return stats != null && !stats.isEmpty();
-            }
-
-            @android.webkit.JavascriptInterface
-            public void openUsageStatsSettings() {
-                runOnUiThread(() -> {
-                    try {
-                        android.content.Intent intent = new android.content.Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS);
-                        startActivity(intent);
-                    } catch (Exception e) {
-                        android.util.Log.e("WebView", "Error opening usage stats settings", e);
-                    }
-                });
-            }
-
-            @android.webkit.JavascriptInterface
-            public void addCustomGroup() {
-                runOnUiThread(() -> {
-                    // Create dialog to input group name
-                    android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(BlockgroupsActivity.this, android.R.style.Theme_DeviceDefault_Light_Dialog);
-                    builder.setTitle("Add New Group");
-
-                    final android.widget.EditText input = new android.widget.EditText(BlockgroupsActivity.this);
-                    input.setHint("Enter group name");
-                    input.setTextColor(android.graphics.Color.BLACK);
-                    input.setHintTextColor(android.graphics.Color.GRAY);
-                    input.setBackgroundColor(android.graphics.Color.WHITE);
-                    input.setPadding(20, 20, 20, 20);
-                    builder.setView(input);
-
-                    builder.setPositiveButton("Add", (dialog, which) -> {
-                        String groupName = input.getText().toString().trim();
-                        if (!groupName.isEmpty()) {
-                            addGroupToStorage(groupName);
-                            // Reload the page to show new group
-                            webView.reload();
-                        }
-                    });
-
-                    builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
-
-                    android.app.AlertDialog dialog = builder.create();
-                    dialog.show();
-                    
-                    // Style the buttons for better visibility
-                    dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setTextColor(android.graphics.Color.parseColor("#333333"));
-                    dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setTextColor(android.graphics.Color.parseColor("#333333"));
-                });
-            }
-
-            @android.webkit.JavascriptInterface
-            public String getCustomGroups() {
-                android.content.SharedPreferences prefs = getSharedPreferences("CleanphoneSettings", MODE_PRIVATE);
-                String groupsJson = prefs.getString("custom_groups", "[]");
-                return groupsJson;
-            }
-
-            @android.webkit.JavascriptInterface
-            public boolean isGroupLocked(String groupName) {
-                android.content.SharedPreferences prefs = getSharedPreferences("CleanphoneSettings", MODE_PRIVATE);
-                long lockedUntil = prefs.getLong(groupName + "_locked_until", 0);
-                boolean isLocked = System.currentTimeMillis() < lockedUntil;
-                android.util.Log.d("BlockgroupsActivity", "Group '" + groupName + "' locked: " + isLocked + " until " + new java.util.Date(lockedUntil));
-                return isLocked;
-            }
-
-            @android.webkit.JavascriptInterface
-            public String getGroupLockedUntilDate(String groupName) {
-                android.content.SharedPreferences prefs = getSharedPreferences("CleanphoneSettings", MODE_PRIVATE);
-                long lockedUntil = prefs.getLong(groupName + "_locked_until", 0);
-                if (lockedUntil == 0) return "";
-                
-                // Format date nicely
-                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", java.util.Locale.getDefault());
-                return sdf.format(new java.util.Date(lockedUntil));
-            }
-
-            private void addGroupToStorage(String groupName) {
-                try {
-                    android.content.SharedPreferences prefs = getSharedPreferences("CleanphoneSettings", MODE_PRIVATE);
-                    String existingGroupsJson = prefs.getString("custom_groups", "[]");
-                    org.json.JSONArray groupsArray;
-
-                    if (existingGroupsJson.isEmpty() || existingGroupsJson.equals("[]")) {
-                        groupsArray = new org.json.JSONArray();
-                    } else {
-                        groupsArray = new org.json.JSONArray(existingGroupsJson);
-                    }
-
-                    // Check if group already exists
-                    for (int i = 0; i < groupsArray.length(); i++) {
-                        if (groupsArray.getString(i).equals(groupName)) {
-                            android.widget.Toast.makeText(BlockgroupsActivity.this, "Group '" + groupName + "' already exists!", android.widget.Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                    }
-
-                    groupsArray.put(groupName);
-                    android.content.SharedPreferences.Editor editor = prefs.edit();
-                    editor.putString("custom_groups", groupsArray.toString());
-
-                    // Also add to blockgroups
-                    String blockgroupsJson = prefs.getString("blockgroups", "[]");
-                    org.json.JSONArray blockgroupsArray;
-                    if (blockgroupsJson.isEmpty() || blockgroupsJson.equals("[]")) {
-                        blockgroupsArray = new org.json.JSONArray();
-                        // Initialize with default groups if empty
-                        blockgroupsArray.put("Everything except essential apps");
-                        blockgroupsArray.put("Social Media");
-                        blockgroupsArray.put("Pornography");
-                        blockgroupsArray.put("Social Media & Pornography");
-                    } else {
-                        blockgroupsArray = new org.json.JSONArray(blockgroupsJson);
-                    }
-                    // Check if already in blockgroups
-                    boolean alreadyIn = false;
-                    for (int i = 0; i < blockgroupsArray.length(); i++) {
-                        if (blockgroupsArray.getString(i).equals(groupName)) {
-                            alreadyIn = true;
-                            break;
-                        }
-                    }
-                    if (!alreadyIn) {
-                        blockgroupsArray.put(groupName);
-                        editor.putString("blockgroups", blockgroupsArray.toString());
-                    }
-
-                    editor.apply();
-
-                    android.util.Log.d("BlockgroupsActivity", "Added custom group: " + groupName);
-                    android.widget.Toast.makeText(BlockgroupsActivity.this, "Group '" + groupName + "' added!", android.widget.Toast.LENGTH_SHORT).show();
-
-                } catch (Exception e) {
-                    android.util.Log.e("BlockgroupsActivity", "Error adding group: " + e.getMessage());
-                    android.widget.Toast.makeText(BlockgroupsActivity.this, "Error adding group", android.widget.Toast.LENGTH_SHORT).show();
-                }
-            }
-
-            @android.webkit.JavascriptInterface
-            public void deleteCustomGroup(String groupName) {
-                runOnUiThread(() -> {
-                    try {
-                        android.content.SharedPreferences prefs = getSharedPreferences("CleanphoneSettings", MODE_PRIVATE);
-                        android.content.SharedPreferences.Editor editor = prefs.edit();
-                        
-                        // Remove all settings for this group (same as in GroupConfigActivity)
-                        editor.remove(groupName + "_apps");
-                        editor.remove(groupName + "_maxOpensPerDay");
-                        editor.remove(groupName + "_maxMinutesPerDay");
-                        editor.remove(groupName + "_lockDays");
-                        editor.remove(groupName + "_locked_until");
-                        
-                        // Remove from custom_groups list
-                        String existingGroupsJson = prefs.getString("custom_groups", "[]");
-                        org.json.JSONArray groupsArray;
-
-                        if (existingGroupsJson.isEmpty() || existingGroupsJson.equals("[]")) {
-                            groupsArray = new org.json.JSONArray();
-                        } else {
-                            groupsArray = new org.json.JSONArray(existingGroupsJson);
-                        }
-
-                        // Find and remove the group
-                        org.json.JSONArray newGroupsArray = new org.json.JSONArray();
-                        boolean found = false;
-                        for (int i = 0; i < groupsArray.length(); i++) {
-                            String group = groupsArray.getString(i);
-                            if (!group.equals(groupName)) {
-                                newGroupsArray.put(group);
-                            } else {
-                                found = true;
-                            }
-                        }
-
-                        if (found) {
-                            editor.putString("custom_groups", newGroupsArray.toString());
-
-                            // Also remove from blockgroups
-                            String blockgroupsJson = prefs.getString("blockgroups", "[]");
-                            try {
-                                org.json.JSONArray blockgroupsArray = new org.json.JSONArray(blockgroupsJson);
-                                org.json.JSONArray newBlockgroupsArray = new org.json.JSONArray();
-                                for (int i = 0; i < blockgroupsArray.length(); i++) {
-                                    String group = blockgroupsArray.getString(i);
-                                    if (!group.equals(groupName)) {
-                                        newBlockgroupsArray.put(group);
-                                    }
-                                }
-                                editor.putString("blockgroups", newBlockgroupsArray.toString());
-                            } catch (org.json.JSONException e) {
-                                android.util.Log.e("BlockgroupsActivity", "Error parsing blockgroups", e);
-                            }
-
-                            editor.apply();
-
-                            android.util.Log.d("BlockgroupsActivity", "Deleted custom group: " + groupName);
-                            android.widget.Toast.makeText(BlockgroupsActivity.this, "Group '" + groupName + "' deleted!", android.widget.Toast.LENGTH_SHORT).show();
-
-                            // Reload groups instead of full page reload
-                            webView.evaluateJavascript("loadGroups();", null);
-                        } else {
-                            android.widget.Toast.makeText(BlockgroupsActivity.this, "Group not found!", android.widget.Toast.LENGTH_SHORT).show();
-                        }
-
-                    } catch (Exception e) {
-                        android.util.Log.e("BlockgroupsActivity", "Error deleting group: " + e.getMessage());
-                        android.widget.Toast.makeText(BlockgroupsActivity.this, "Error deleting group", android.widget.Toast.LENGTH_SHORT).show();
-                    }
-                });
-            }
-
-            @android.webkit.JavascriptInterface
-            public String getDisabledGroups() {
-                android.content.SharedPreferences prefs = getSharedPreferences("CleanphoneSettings", MODE_PRIVATE);
-                String disabledGroupsJson = prefs.getString("disabled_groups", "[]");
-                return disabledGroupsJson;
-            }
-
-            @android.webkit.JavascriptInterface
-            public String getBlockgroups() {
-                android.content.SharedPreferences prefs = getSharedPreferences("CleanphoneSettings", MODE_PRIVATE);
-                String blockgroupsJson = prefs.getString("blockgroups", "[]");
-                return blockgroupsJson;
-            }
-        }, "Android");
-
-        // Load the simple blockgroups page
-        webView.loadUrl("file:///android_asset/blockgroups.html");
-
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                // Just log that page loaded
-                webView.evaluateJavascript("Android.log('Blockgroups page loaded successfully!');", null);
-                // Load groups dynamically
-                webView.evaluateJavascript("loadGroups();", null);
-            }
-
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                // Handle navigation within the app
-                // Removed groupconfig handling to avoid starting activity without GROUP_NAME
-                return false;
-            }
-
-            @Override
-            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
-                android.util.Log.e("WebView", "Error loading page: " + description);
-            }
+        btnContinue.setOnClickListener(v -> {
+            moveTaskToBack(true);
         });
+
+        loadGroups();
+    }
+
+    private void setupRecyclerView() {
+        rvGroupsList.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new BlockGroupAdapter(this, this::handleGroupClick);
+        rvGroupsList.setAdapter(adapter);
+    }
+
+    private void handleGroupClick(String groupName) {
+        SharedPreferences prefs = getSharedPreferences("CleanphoneSettings", MODE_PRIVATE);
+        long lockedUntil = prefs.getLong(groupName + "_locked_until", 0);
+        TrustedTimeProvider.LockStatus status = TrustedTimeProvider.checkLockStatus(lockedUntil);
+
+        if (status.isLocked) {
+            if (status.needsOnlineVerification) {
+                showOfflineWarning(status.getMessage());
+            } else {
+                showLockMessage("Locked until " + getFormattedDate(lockedUntil));
+            }
+        } else {
+            // If lock is expired and verified (or no lock existed), clear the lock settings
+            // so it behaves like a fresh group (and doesn't lock up when offline later).
+            if (lockedUntil > 0 && !status.needsOnlineVerification) {
+                prefs.edit()
+                    .remove(groupName + "_locked_until")
+                    .remove(groupName + "_lockDays")
+                    .apply();
+            }
+
+            if (status.needsOnlineVerification) {
+                new AlertDialog.Builder(this)
+                    .setTitle("Verification Required")
+                    .setMessage(status.getMessage() + "\n\nProceed to settings anyway?")
+                    .setPositiveButton("Yes", (dialog, which) -> openGroupConfig(groupName))
+                    .setNegativeButton("No", null)
+                    .show();
+            } else {
+                openGroupConfig(groupName);
+            }
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        // Reload groups when returning to this activity (e.g., after deleting a group)
-        if (webView != null) {
-            webView.evaluateJavascript("loadGroups();", null);
+        loadGroups();
+    }
+
+    private void loadGroups() {
+        List<String> groups = getGroups();
+        adapter.setGroups(groups);
+    }
+
+    private List<String> getGroups() {
+        List<String> groups = new ArrayList<>();
+        SharedPreferences prefs = getSharedPreferences("CleanphoneSettings", MODE_PRIVATE);
+        String blockgroupsJson = prefs.getString("blockgroups", "[]");
+        
+        try {
+            JSONArray jsonArray = new JSONArray(blockgroupsJson);
+            if (jsonArray.length() == 0) {
+                // Default groups
+                groups.add("Everything except essential apps");
+                groups.add("Social Media");
+                groups.add("Pornography");
+                groups.add("Social Media & Pornography");
+                
+                // Save defaults
+                JSONArray defaults = new JSONArray(groups);
+                prefs.edit().putString("blockgroups", defaults.toString()).apply();
+            } else {
+                for (int i = 0; i < jsonArray.length(); i++) {
+                    groups.add(jsonArray.getString(i));
+                }
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
         }
+        
+        // Also check custom groups and merge if needed (legacy support)
+        String customGroupsJson = prefs.getString("custom_groups", "[]");
+        try {
+            JSONArray customArray = new JSONArray(customGroupsJson);
+            for (int i = 0; i < customArray.length(); i++) {
+                String customGroup = customArray.getString(i);
+                if (!groups.contains(customGroup)) {
+                    groups.add(customGroup);
+                }
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+
+        return groups;
+    }
+
+    private void showAddGroupDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog);
+        builder.setTitle("Add New Group");
+
+        final android.widget.EditText input = new android.widget.EditText(this);
+        input.setHint("Enter group name");
+        input.setTextColor(Color.BLACK);
+        input.setHintTextColor(Color.GRAY);
+        input.setBackgroundColor(Color.WHITE);
+        input.setPadding(32, 32, 32, 32);
+        builder.setView(input);
+
+        builder.setPositiveButton("Add", (dialog, which) -> {
+            String groupName = input.getText().toString().trim();
+            if (!groupName.isEmpty()) {
+                addGroupToStorage(groupName);
+                loadGroups();
+            }
+        });
+
+        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
+        builder.show();
+    }
+
+    private void addGroupToStorage(String groupName) {
+        SharedPreferences prefs = getSharedPreferences("CleanphoneSettings", MODE_PRIVATE);
+        List<String> groups = getGroups();
+        
+        if (groups.contains(groupName)) {
+            Toast.makeText(this, "Group already exists!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        groups.add(groupName);
+        JSONArray jsonArray = new JSONArray(groups);
+        prefs.edit().putString("blockgroups", jsonArray.toString()).apply();
+        
+        // Also add to custom_groups for consistency
+        try {
+            String customJson = prefs.getString("custom_groups", "[]");
+            JSONArray customArray = new JSONArray(customJson);
+            customArray.put(groupName);
+            prefs.edit().putString("custom_groups", customArray.toString()).apply();
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+        
+        Toast.makeText(this, "Group added!", Toast.LENGTH_SHORT).show();
+    }
+
+    private void openGroupConfig(String groupName) {
+        Intent intent = new Intent(this, GroupConfigActivity.class);
+        intent.putExtra("GROUP_NAME", groupName);
+        startActivity(intent);
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+    }
+
+    private void showLockMessage(String message) {
+        new AlertDialog.Builder(this)
+            .setTitle("Group Locked")
+            .setMessage(message)
+            .setPositiveButton("OK", null)
+            .show();
+    }
+
+    private void showOfflineWarning(String message) {
+        new AlertDialog.Builder(this)
+            .setTitle("Internet Required")
+            .setMessage(message)
+            .setPositiveButton("OK", null)
+            .show();
+    }
+
+    private String getFormattedDate(long timestamp) {
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", java.util.Locale.getDefault());
+        return sdf.format(new java.util.Date(timestamp));
+    }
+
+    private void startTrackingService() {
+        if (!RootChecker.isRooted()) {
+            // Toast.makeText(this, "⚠️ Root required for Cleanphone", Toast.LENGTH_LONG).show();
+            return;
+        }
+        
+        // Request root permission early to ensure it's granted
+        new Thread(() -> {
+            RootChecker.executeRootCommand("id");
+        }).start();
+
+        Intent serviceIntent = new Intent(this, AppGuardian.class);
+        startService(serviceIntent);
     }
 }

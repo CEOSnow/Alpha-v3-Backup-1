@@ -1,114 +1,58 @@
 # 📋 TODO List
 
-## 🔥 High Priority
+## 🔥 High Priority (Phase 4: OEM Integration)
 
-### Phase 2: Native Android App (Current Focus)
+- [ ] **Stability & Resilience**
+  - [ ] Verify `mount -o bind` persistence across deep sleep/doze mode.
+  - [ ] Test behavior when battery optimization kills the background service (should auto-restart).
+  - [ ] Implement a "Watchdog" service to re-apply blocks if they are lost.
 
-- [ ] **Display installed apps**
-  - [ ] Add `QUERY_ALL_PACKAGES` permission to manifest
-  - [ ] Implement PackageManager query
-  - [ ] Create AppInfo model class
-  - [ ] Build RecyclerView adapter for app list
-  - [ ] Add app icons and names
-  - [ ] Filter system apps option
+- [ ] **Website Blocking Refinement**
+  - [ ] Monitor Chrome/Browser behavior for potential bypasses (QUIC, Secure DNS).
+  - [ ] Add a "Whitelist" mode (Block everything EXCEPT specific sites) - *Future Feature*.
 
-- [ ] **Persistent Storage**
-  - [ ] Design Room database schema
-  - [ ] Create Entity classes (Blockgroup, BlockedApp, Settings)
-  - [ ] Implement DAO interfaces
-  - [ ] Migration from web-app localStorage to Room
-  - [ ] Settings export/import functionality
-
-- [ ] **App closing on Continue**
-  - [ ] Implement finish() on final Continue button
-  - [ ] Return to Android home screen
-  - [ ] Save state before closing
+- [ ] **System Integration (OEM Prep)**
+  - [ ] **Uninstall Protection**: Prevent the app from being removed by the user (simulating System App).
+  - [ ] **Boot Loop Protection**: Safety mechanism to disable blocking if the device crashes repeatedly on boot.
+  - [ ] **Factory Reset Protection (FRP)**: Investigate how to survive factory resets (requires true OEM signing).
 
 ---
 
 ## 🎯 Medium Priority
 
-### Phase 3: Blocking Logic
-
-- [ ] **Basic App Blocking**
-  - [ ] Request Usage Stats permission
-  - [ ] Implement UsageStatsManager
-  - [ ] Detect app launches
-  - [ ] Show block overlay when limit reached
-  - [ ] Track daily usage counters
-
-- [ ] **AccessibilityService**
-  - [ ] Create AccessibilityService class
-  - [ ] Request Accessibility permission
-  - [ ] Detect blocked app launch events
-  - [ ] Force close blocked apps
-  - [ ] Show motivational message overlay
-
-- [ ] **Website Blocking**
-  - [ ] Research VPN Service implementation
-  - [ ] Create VPN Service class
-  - [ ] DNS filtering for blocked domains
-  - [ ] Localhost filtering fallback
-  - [ ] Browser integration
-
----
-
-## 📌 Low Priority
-
-### Phase 4: Polish & Features
-
-- [ ] **UI Enhancements**
-  - [ ] App usage statistics charts
-  - [ ] Daily/weekly reports
-  - [ ] Achievement badges
-  - [ ] Custom themes
-  - [ ] Animations & transitions
+- [ ] **UI/UX Improvements**
+  - [ ] **Search Bar**: Clarify "Add Websites" UI (maybe add a "+" button inside the text field).
+  - [ ] **Block Screen**: Create a custom "Blocked" page for websites (currently just connection error).
+    - *Note: This requires a local HTTP server, which is complex.*
 
 - [ ] **Advanced Features**
-  - [ ] Schedule-based blocking (work hours, sleep time)
-  - [ ] Emergency bypass with delay
-  - [ ] Friend accountability feature
-  - [ ] Motivational quotes rotation
-  - [ ] Widgets for home screen
-
-- [ ] **Admin Features**
-  - [ ] Device Admin API integration
-  - [ ] Prevent uninstall
-  - [ ] Password protection
-  - [ ] Hide from app drawer option
+  - [ ] **Schedule Blocking**: Allow blocks only during specific times (e.g., 9 AM - 5 PM).
+  - [ ] **Strict Mode**: Disable "Unblock" button entirely for a set duration.
 
 ---
 
-## 🐛 Known Issues
+## 📌 Low Priority / Future
 
-- [ ] Web app: Cache issues require version parameter updates
-- [ ] Native app: No Gradle wrapper JAR included
-- [ ] Native app: Package name inconsistency (manifest vs Java files)
+- [ ] **Analytics (Local Only)**
+  - [ ] Show how many times an app was blocked today.
+  - [ ] Show time saved.
 
----
-
-## 💡 Future Ideas
-
-- [ ] Multi-device sync via cloud
-- [ ] Parent/Guardian mode
-- [ ] Focus mode integration with DND
-- [ ] Integration with Digital Wellbeing API
-- [ ] iOS version (Swift)
-- [ ] Chrome extension for desktop blocking
+- [ ] **True OEM Migration**
+  - [ ] Replace `su` commands with `DevicePolicyManager` APIs.
+  - [ ] Replace `mount` commands with Knox SDK / Android Enterprise firewall rules.
 
 ---
 
 ## ✅ Recently Completed
 
-- [x] Web prototype fully functional
-- [x] Custom blockgroup creation
-- [x] Number inputs for limits
-- [x] Scrollable list with custom scrollbar
-- [x] Per-group settings persistence
-- [x] Project structure cleanup
-- [x] Documentation organization
-- [x] Comprehensive README
+- [x] **Website Blocking**: Implemented DNS Sinkhole via `/etc/hosts` (Root).
+- [x] **IPv6 Support**: Added `::1` blocking to prevent IPv6 bypass.
+- [x] **Bypass Prevention**: Auto-disable Private DNS and kill browsers on update.
+- [x] **Direct Boot**: App starts before PIN entry (Device Protected Storage).
+- [x] **Offline Logic**: Fixed bug where expired locks re-activated offline.
+- [x] **App Blocking**: PID-based detection (Fresh Start vs. Resume).
+- [x] **False Positives**: Fixed "Resume" counting as new open.
 
 ---
 
-**Last Updated:** 2025-10-19
+**Last Updated:** November 27, 2025

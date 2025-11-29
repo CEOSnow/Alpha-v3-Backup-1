@@ -12,6 +12,9 @@ public class WelcomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_welcome);
 
+        // Initialize NTP background sync at app start
+        TrustedTimeProvider.initialize(this);
+
         Button btnContinue = findViewById(R.id.btnContinue);
         if (btnContinue == null) {
             android.util.Log.e("WelcomeActivity", "Button not found in layout");

@@ -1,273 +1,85 @@
-# 📱 Cleanphone - Focus on What Matters# Cleanphone - Android App Blocker
+# 📱 Cleanphone - OEM System Blocker
 
+> *"This phone will help you live a happier and more focused life"*
 
+**Cleanphone** is not just an app; it is a **System-Level Digital Wellbeing Tool** designed for OEM integration. It uses advanced Android privileges (Root/System) to enforce strict app and website blocking that cannot be easily bypassed.
 
-> *"This phone will help you live a happier and more focused life"*## 🌊 Über die App
+---
 
+## ✨ Key Features
 
+### 🛡️ Unbreakable App Blocking
+- **PID-Based Detection**: Distinguishes between "Fresh Starts" (opening an app) and "Resumes" (switching back).
+- **Strict Enforcement**: Uses `am force-stop` at the system level to kill apps immediately when limits are reached.
+- **Direct Boot Support**: Protection starts **immediately** when the phone turns on, even before you enter your PIN.
 
-A native Android app that helps users block distracting apps and websites with customizable rules.Cleanphone ist eine fokussierte Android-App, die dir hilft, ein glücklicheres und konzentrierteres Leben zu führen, indem sie Apps und Websites blockiert.
+### 🌐 Advanced Website Blocking
+- **DNS Sinkhole**: Blocks websites at the system level (`/etc/hosts`).
+- **Smart Variations**: Automatically blocks `www.`, `m.`, `touch.`, `api.`, and country codes (`de.`, `fr.`) for any domain.
+- **IPv6 Support**: Blocks both IPv4 and IPv6 traffic to prevent leaks.
+- **Anti-Bypass**: Automatically disables "Private DNS" (DoT) and kills browsers to flush their cache.
 
+### 🔒 Secure Locking
+- **Time-Based Locks**: Lock your settings for days or weeks.
+- **Offline Protection**: Prevents "offline hacks" where users turn off Wi-Fi to bypass time checks.
+- **NTP Verification**: Uses Network Time Protocol to prevent changing the system clock to cheat.
 
+---
 
----## ✨ Features
+## 🚀 Installation & Setup
 
+### Prerequisites
+- **Rooted Android Device** (Required for current prototype phase)
+- **Android 10+** (API Level 29+)
+- **Magisk / KernelSU** (Recommended for global mount namespace support)
 
+### Build & Install
+```powershell
+# 1. Navigate to project folder
+cd "c:\Users\noku\OneDrive\Desktop\Voidphone\Vs-Code Alpha\Alpha v2 Backup"
 
-## 🎯 Project Status- **Blockgroups erstellen**: Erstelle benutzerdefinierte Gruppen für verschiedene Kategorien
-
-- **Flexible Regeln**: Setze Zeitlimits und Nutzungsbeschränkungen
-
-| Component | Status | Description |- **Selbstverpflichtung**: Sperre Einstellungen für eine bestimmte Anzahl von Tagen
-
-|-----------|--------|-------------|- **App-Blocker**: Wähle spezifische Apps zum Blockieren
-
-| **UI/UX Design** | ✅ Complete | All screens designed and functional |- **Website-Blocker**: Blockiere ablenkende Websites
-
-| **Web Prototype** | ✅ Complete | Fully working PWA in `web-app/` |
-
-| **Native App Structure** | 🚧 In Progress | Java Activities & Layouts ready |## 📱 Vordefinierte Blockgruppen
-
-| **App Blocking Logic** | ⏳ Planned | AccessibilityService implementation |
-
-| **Website Blocking** | ⏳ Planned | VPN/DNS based blocking |1. **Everything except essential apps**
-
-2. **Social Media**
-
----3. **Pornography**
-
-4. **Social Media & Pornography**
-
-## 🏗️ Project Structure
-
-## 🚀 Installation & Build
-
+# 2. Build and Install (Debug)
+.\gradlew.bat installDebug
 ```
 
-Alpha v2/### Voraussetzungen
-
-├── app/                          # Native Android App
-
-│   ├── src/main/- Android Studio Arctic Fox oder neuer
-
-│   │   ├── java/com/voidphone/cleanphone/  # Java Activities- Android SDK API Level 24+
-
-│   │   ├── res/layout/           # XML Layouts- Gradle 8.0+
-
-│   │   ├── res/drawable/         # Icons & Graphics
-
-│   │   └── AndroidManifest.xml   # App Manifest### Build-Anleitung
-
-│   └── build.gradle              # App Dependencies
-
-│1. **Projekt in Android Studio öffnen**
-
-├── web-app/                      # Web Prototype (Working!)   ```
-
-│   ├── index.html                # Main HTML   File -> Open -> Alpha v2 Ordner auswählen
-
-│   ├── app.js                    # JavaScript Logic   ```
-
-│   └── style.css                 # Styling
-
-│2. **Gradle Sync durchführen**
-
-├── docs/                         # Documentation & Design Files   - Android Studio wird automatisch alle Dependencies laden
-
-│   ├── *.png                     # UI Screenshots
-
-│   └── Instructions kii.pdf      # Design Guidelines3. **App auf Emulator/Gerät ausführen**
-
-│   - AVD Manager öffnen (Tools -> AVD Manager)
-
-└── README.md                     # You are here!   - Virtuelles Gerät erstellen oder bestehendes auswählen
-
-```   - Run-Button (grünes Dreieck) klicken
-
-
-
----### Über Terminal (PowerShell)
-
-
-
-## 🚀 Quick Start```powershell
-
-# Zum Projekt-Ordner navigieren
-
-### **Option 1: Web Prototype (Fastest)**cd "c:\Users\noku\OneDrive\Desktop\Voidphone\Vs-Code Alpha\Alpha v2"
-
-
-
-1. Start local server:# Gradle Build (Windows)
-
-   ```powershell.\gradlew.bat build
-
-   cd web-app
-
-   python -m http.server 8000# App installieren und starten
-
-   ```.\gradlew.bat installDebug
-
-```
-
-2. Open in Android Emulator browser:
-
-   ```## 📐 Projekt-Struktur
-
-   http://10.0.2.2:8000
-
-   ``````
-
-Alpha v2/
-
-### **Option 2: Native Android App**├── app/
-
-│   ├── src/
-
-1. Open project in Android Studio│   │   └── main/
-
-2. Sync Gradle│   │       ├── java/com/voidphone/cleanphone/
-
-3. Create AVD (Pixel 7, API 34+)│   │       │   ├── WelcomeActivity.java
-
-4. Run ▶️│   │       │   ├── TutorialActivity.java
-
-│   │       │   ├── BlockgroupsActivity.java
-
-See [SETUP_ANLEITUNG.md](SETUP_ANLEITUNG.md) for detailed instructions.│   │       │   └── GroupConfigActivity.java
-
-│   │       ├── res/
-
----│   │       │   ├── layout/
-
-│   │       │   ├── drawable/
-
-## 🎨 Features│   │       │   ├── values/
-
-│   │       │   └── mipmap/
-
-### ✅ **Implemented (Web Prototype)**│   │       └── AndroidManifest.xml
-
-- 🎨 Beautiful dark UI (Purple/Cyan theme)│   └── build.gradle
-
-- 📱 4 Screens: Welcome, Tutorial, Blockgroups, Configuration├── gradle/
-
-- ➕ Create custom blockgroups├── build.gradle
-
-- 🔢 Set usage limits (times per day, minutes per session)└── settings.gradle
-
-- 🔒 Lock settings for X days```
-
-- 💾 Local storage persistence
-
-- 📜 Scrollable group lists## 🎨 Design
-
-
-
-### ⏳ **Planned (Native App)**- **Farbschema**: Dunkles Blau/Lila mit Cyan-Akzenten
-
-- 📲 Display all installed apps- **Logo**: Wellen-Design (CLEANPHONE)
-
-- 🚫 Actually block apps (AccessibilityService)- **UI-Stil**: Modern, minimalistisch, fokussiert
-
-- 🌐 Block websites (VPN Service)
-
-- ⏱️ Usage tracking & statistics## 🔧 Technologien
-
-- 🔔 Notifications when limits reached
-
-- 🏠 Custom home screen overlay- Java
-
-- Android SDK
-
----- Material Design Components
-
-- ConstraintLayout
-
-## 🛠️ Tech Stack
-
-## 📝 Hinweise
-
-| Technology | Usage |
-
-|-----------|-------|Die App ist aktuell in der UI-Phase. Die Blocker-Funktionalität (tatsächliches Blockieren von Apps/Websites) wird in der nächsten Phase implementiert.
-
-| **Java** | Native Android Activities |
-
-| **XML** | UI Layouts |## 🌟 Creator
-
-| **Material Design** | UI Components |
-
-| **HTML/CSS/JS** | Web Prototype |Mit Liebe entwickelt vom Cleanphone Founder 🌊
-
-| **LocalStorage** | Web App Persistence |
-| **Gradle** | Build System |
+---
+
+## 🏗️ Architecture
+
+### Core Components
+| Component | Description |
+|-----------|-------------|
+| **AppGuardian** | Background service that monitors usage and enforces app limits. |
+| **WebsiteBlocker** | Manages system hosts file, mounts, and DNS flushing. |
+| **AppLimitManager** | Handles storage and logic for usage limits (Device Protected). |
+| **RootChecker** | Interface for executing shell commands with `su`. |
+
+### Storage Strategy
+- **Device Protected Storage**: Critical settings are stored here so they are accessible before the user unlocks the device (Direct Boot).
+- **SharedPreferences**: Used for lightweight, fast access to block rules.
 
 ---
 
-## 📋 Roadmap
+## 📋 Project Status (Phase 4)
 
-### **Phase 1: UI/UX** ✅ DONE
-- [x] Design all screens
-- [x] Web prototype
-- [x] Navigation flow
-- [x] User input handling
+We are currently in **Phase 4: OEM Integration**.
 
-### **Phase 2: Core Functionality** 🚧 CURRENT
-- [ ] List installed apps (PackageManager)
-- [ ] Basic app blocking (UsageStatsManager)
-- [ ] Persistent storage (SharedPreferences/Room)
-- [ ] Background service
+- ✅ **App Blocking**: Complete & Stable.
+- ✅ **Website Blocking**: Implemented (Hosts File method).
+- ✅ **Direct Boot**: Complete.
+- 🚧 **OEM Transition**: Preparing to replace Root commands with System APIs (`DevicePolicyManager`).
 
-### **Phase 3: Advanced Features** ⏳ NEXT
-- [ ] AccessibilityService for blocking
-- [ ] VPN Service for website blocking
-- [ ] Admin permissions handling
-- [ ] Lock mechanism (prevent uninstall)
-
-### **Phase 4: Polish** ⏳ FUTURE
-- [ ] Usage statistics & charts
-- [ ] Motivational quotes
-- [ ] Export/Import settings
-- [ ] Multi-device sync (optional)
+See [TODO.md](TODO.md) for the detailed roadmap.
 
 ---
 
-## 📱 Supported Devices
+## ⚠️ Technical Notes
 
-- **Minimum SDK:** Android 7.0 (API 24)
-- **Target SDK:** Android 14 (API 34)
-- **Tested On:** Samsung Galaxy A16 5G, Android Emulator
-
----
-
-## 🤝 Development
-
-### **Current Branch Structure**
-- `main` - Stable releases
-- `web-prototype` - Web app development
-- `native-app` - Android native development
-
-### **How to Contribute**
-1. Test the web prototype
-2. Report bugs or suggest features
-3. Review code changes
-4. Test on real devices
-
----
-
-## 📄 License
-
-Private project - All rights reserved.
-
----
-
-## 💬 Contact
-
-For questions or feedback, reach out to the development team.
+- **Root Access**: This app currently requires Root to function. It modifies `/system/etc/hosts` and uses `am force-stop`.
+- **Private DNS**: The app will automatically disable "Private DNS" in Android settings to ensure the hosts file is respected.
+- **Browser Killing**: When updating website blocks, all major browsers (Chrome, Firefox, Samsung Internet) are force-stopped to clear their DNS cache.
 
 ---
 
 **Built with 💙 by the Cleanphone Team**
-
 *Making the world more focused, one phone at a time* 🌊

@@ -102,72 +102,12 @@
         if (typeof Android !== 'undefined') {
             Android.log('Blockgroups screen loaded');
 
-            // Check permissions
-            if (!Android.isAccessibilityEnabled()) {
-                showAccessibilityWarning();
-            } else if (!Android.hasUsageStatsPermission()) {
+            // Check permissions (only Usage Stats needed now)
+            if (!Android.hasUsageStatsPermission()) {
                 showUsageStatsWarning();
             }
         } else {
             console.log('Android interface not available');
-        }
-
-        function showAccessibilityWarning() {
-            // Create warning overlay
-            const warning = document.createElement('div');
-            warning.style.cssText = `
-                position: fixed;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: rgba(0, 0, 0, 0.9);
-                color: white;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                z-index: 10000;
-                padding: 20px;
-                text-align: center;
-            `;
-            warning.innerHTML = `
-                <h2 style="color: #00d4ff; margin-bottom: 20px;">⚠️ Accessibility Service Required</h2>
-                <p style="margin-bottom: 30px; line-height: 1.6;">
-                    To block apps, Cleanphone needs accessibility permissions.<br>
-                    Please enable "Cleanphone" in the accessibility settings.
-                </p>
-                <button onclick="openAccessibilitySettings()" style="
-                    background: #00d4ff;
-                    color: #1a0a3e;
-                    border: none;
-                    padding: 15px 30px;
-                    border-radius: 8px;
-                    font-size: 16px;
-                    font-weight: bold;
-                    cursor: pointer;
-                    margin-bottom: 15px;
-                ">Open Settings</button>
-                <button onclick="dismissWarning()" style="
-                    background: rgba(255, 255, 255, 0.2);
-                    color: white;
-                    border: none;
-                    padding: 10px 20px;
-                    border-radius: 8px;
-                    font-size: 14px;
-                    cursor: pointer;
-                ">Skip for now</button>
-            `;
-            document.body.appendChild(warning);
-        }
-
-        function openAccessibilitySettings() {
-            Android.openAccessibilitySettings();
-        }
-
-        function dismissWarning() {
-            const warning = document.querySelector('div[style*="rgba(0, 0, 0, 0.9)"]');
-            if (warning) warning.remove();
         }
 
         function showUsageStatsWarning() {
@@ -228,6 +168,108 @@
             Android.openUsageStatsSettings();
         }
 
+        function showOfflineWarning(message) {
+            console.log('showOfflineWarning called with:', message);
+            Android.log('showOfflineWarning called with: ' + message);
+            
+            // Create overlay
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.95);
+                color: white;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                padding: 30px;
+                text-align: center;
+            `;
+            
+            overlay.innerHTML = `
+                <div style="max-width: 400px;">
+                    <h2 style="color: #ff6b6b; margin-bottom: 20px; font-size: 24px;">🌐 Internet Connection Required</h2>
+                    <p style="margin-bottom: 30px; line-height: 1.6; font-size: 16px;">
+                        ${message.replace(/\n/g, '<br>')}
+                    </p>
+                    <p style="margin-bottom: 30px; line-height: 1.6; font-size: 14px; color: #aaa;">
+                        Connect to internet for accurate time.
+                    </p>
+                    <button onclick="dismissOverlay()" style="
+                        background: #00d4ff;
+                        color: #1a0a3e;
+                        border: none;
+                        padding: 15px 40px;
+                        border-radius: 8px;
+                        font-size: 16px;
+                        font-weight: bold;
+                        cursor: pointer;
+                    ">OK</button>
+                </div>
+            `;
+            
+            document.body.appendChild(overlay);
+            Android.log('Offline warning overlay added to DOM');
+        }
+
+        function showLockMessage(message) {
+            console.log('showLockMessage called with:', message);
+            Android.log('showLockMessage called with: ' + message);
+            
+            // Create overlay
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.95);
+                color: white;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 10000;
+                padding: 30px;
+                text-align: center;
+            `;
+            
+            overlay.innerHTML = `
+                <div style="max-width: 400px;">
+                    <h2 style="color: #ff6b6b; margin-bottom: 20px; font-size: 24px;">${message}</h2>
+                    <p style="margin-bottom: 30px; line-height: 1.6; font-size: 16px;">
+                        This group is currently locked and cannot be modified.
+                    </p>
+                    <button onclick="dismissOverlay()" style="
+                        background: #00d4ff;
+                        color: #1a0a3e;
+                        border: none;
+                        padding: 15px 40px;
+                        border-radius: 8px;
+                        font-size: 16px;
+                        font-weight: bold;
+                        cursor: pointer;
+                    ">OK</button>
+                </div>
+            `;
+            
+            document.body.appendChild(overlay);
+            Android.log('Lock message overlay added to DOM');
+        }
+
+        function dismissOverlay() {
+            console.log('dismissOverlay called');
+            Android.log('dismissOverlay called');
+            const overlays = document.querySelectorAll('div[style*="z-index: 10000"]');
+            overlays.forEach(overlay => overlay.remove());
+        }
+
         function loadGroups() {
             console.log('loadGroups called');
             const container = document.getElementById('groupsContainer');
@@ -271,24 +313,63 @@
             // Add each group
             activeGroups.forEach(groupName => {
                 console.log('Adding group:', groupName);
+                Android.log('Adding group: ' + groupName);
                 const groupCard = document.createElement('div');
                 const isCustomGroup = !defaultGroups.includes(groupName);
                 groupCard.className = 'group-card' + (isCustomGroup ? ' custom-group' : '');
                 
                 // Check if THIS specific group is locked
                 const isLocked = Android.isGroupLocked(groupName);
+                const needsVerification = Android.needsOnlineVerification(groupName);
+                
+                Android.log('Group "' + groupName + '" status: isLocked=' + isLocked + ', needsVerification=' + needsVerification);
                 
                 if (isLocked) {
                     // Locked group - show lock icon and disable
                     groupCard.style.opacity = '0.5';
-                    groupCard.style.cursor = 'not-allowed';
-                    groupCard.onclick = () => {
-                        const lockedUntil = Android.getGroupLockedUntilDate(groupName);
-                        alert('🔒 This group is locked until ' + lockedUntil);
-                    };
+                    groupCard.style.cursor = 'pointer'; // Changed from 'not-allowed' to 'pointer'
+                    
+                    // Use addEventListener with capture to ensure it fires
+                    groupCard.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        
+                        // CRITICAL FIX: Re-check status dynamically!
+                        // The 'needsVerification' variable from the outer scope captures the state at page load.
+                        // If the network status changes (e.g. background sync detects offline), we need the FRESH status.
+                        const currentNeedsVerification = Android.needsOnlineVerification(groupName);
+                        
+                        console.log('Locked group clicked:', groupName, 'needsVerification (cached):', needsVerification, 'current:', currentNeedsVerification);
+                        Android.log('🔴 LOCKED GROUP CLICKED: ' + groupName + ', needsVerification (cached): ' + needsVerification + ', current: ' + currentNeedsVerification);
+                        
+                        if (currentNeedsVerification) {
+                            // Show offline warning overlay
+                            const message = Android.getOfflineVerificationMessage(groupName);
+                            Android.log('📱 Message from Android: ' + message);
+                            showOfflineWarning(message);
+                        } else {
+                            // Normal lock message
+                            const lockedUntil = Android.getGroupLockedUntilDate(groupName);
+                            Android.log('🔒 Showing normal lock message until: ' + lockedUntil);
+                            showLockMessage('🔒 This group is locked until ' + lockedUntil);
+                        }
+                    }, true); // Use capture phase
                 } else {
-                    // Normal unlocked group
-                    groupCard.onclick = () => Android.openGroupConfig(groupName);
+                    // Unlocked group - but check if NTP unavailable
+                    if (needsVerification) {
+                        // Show warning indicator
+                        groupCard.style.border = '2px solid orange';
+                        groupCard.addEventListener('click', () => {
+                            const message = Android.getOfflineVerificationMessage(groupName);
+                            const proceed = confirm(message + '\n\nProceed to settings anyway?');
+                            if (proceed) {
+                                Android.openGroupConfig(groupName);
+                            }
+                        });
+                    } else {
+                        // Normal unlocked group
+                        groupCard.addEventListener('click', () => Android.openGroupConfig(groupName));
+                    }
                 }
 
                 // Add delete button for custom groups

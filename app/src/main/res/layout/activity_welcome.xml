@@ -12,9 +12,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/welcome_title"
-        android:textSize="28sp"
+        android:textSize="20sp"
         android:textColor="@color/text_white"
-        android:layout_marginTop="80dp"
+        android:layout_marginTop="60dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
@@ -24,7 +24,8 @@
         android:layout_height="wrap_content"
         android:text="@string/welcome_message"
         style="@style/BodyText"
-        android:layout_marginTop="32dp"
+        android:textSize="16sp"
+        android:layout_marginTop="24dp"
         app:layout_constraintTop_toBottomOf="@id/tvWelcomeTitle"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -35,49 +36,50 @@
         android:layout_height="wrap_content"
         android:text="@string/welcome_signature"
         style="@style/BodyText"
+        android:textSize="16sp"
         android:layout_marginTop="32dp"
         app:layout_constraintTop_toBottomOf="@id/tvWelcomeMessage"
         app:layout_constraintStart_toStartOf="parent" />
-
-    <ImageView
-        android:id="@+id/ivLogo"
-        android:layout_width="200dp"
-        android:layout_height="200dp"
-        android:src="@drawable/ic_cleanphone_logo"
-        android:layout_marginBottom="32dp"
-        app:layout_constraintBottom_toTopOf="@id/tvFounder"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
 
     <TextView
         android:id="@+id/tvFounder"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/welcome_founder"
-        android:textSize="20sp"
-        android:textColor="@color/text_white"
+        style="@style/BodyText"
+        android:textSize="16sp"
+        android:layout_marginTop="48dp"
+        app:layout_constraintTop_toBottomOf="@id/tvSignature"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <ImageView
+        android:id="@+id/ivLogo"
+        android:layout_width="180dp"
+        android:layout_height="180dp"
+        android:src="@drawable/ic_cleanphone_logo"
         android:layout_marginBottom="32dp"
-        app:layout_constraintBottom_toTopOf="@id/btnContinue"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvFounder"
+        app:layout_constraintVertical_bias="0.6" />
 
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnContinue"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingLeft="48dp"
-        android:paddingRight="48dp"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
         android:paddingTop="12dp"
         android:paddingBottom="12dp"
         android:background="@drawable/button_solid_white"
         android:backgroundTint="@null"
         android:textColor="#000000"
-        android:textSize="18sp"
+        android:textSize="16sp"
         android:textStyle="bold"
         android:text="@string/btn_continue"
-        android:layout_marginBottom="32dp"
+        android:textAllCaps="false"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

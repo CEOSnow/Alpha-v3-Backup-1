@@ -1,170 +1,82 @@
 # 📊 Cleanphone - Project Status Report
 
-**Last Updated:** October 19, 2025
+**Last Updated:** November 27, 2025
 
 ---
 
 ## 🎯 Current Phase
 
-**Phase 2: Native Android App Development** 🚧
+**Phase 4: OEM Integration & Advanced Blocking** 🚧
 
-We've completed the web prototype and are now transitioning to a fully native Android application with real blocking capabilities.
+We have transitioned from a standard Android app to a **System-Level OEM Application**. The app now utilizes Root privileges (simulating System App signature) to enforce strict blocking that cannot be bypassed by standard means.
 
 ---
 
 ## ✅ Completed Work
 
-### Phase 1: UI/UX & Web Prototype ✅
-- [x] All 4 screens designed (Welcome, Tutorial, Blockgroups, Config)
-- [x] Fully functional web prototype
-- [x] Custom blockgroup creation
-- [x] Number inputs for usage limits
-- [x] Per-group settings storage (localStorage)
-- [x] Scrollable blockgroup list with custom scrollbar
-- [x] Dialog interfaces (Add apps, Add websites, Create group)
-- [x] Purple/Cyan dark theme
-- [x] Mobile-optimized responsive design
+### 1. Core App Blocking (PID Based) ✅
+- **Mechanism**: Uses `UsageStatsManager` to detect app launches.
+- **Refinement**: Implemented **Process ID (PID) Tracking** to distinguish between "Fresh Starts" (which count towards limits) and "Resumes" (switching back to an already open app).
+- **Enforcement**: Uses `am force-stop` via Root to kill apps immediately when limits are reached.
+- **Status**: Stable & Tested.
 
-### Project Organization ✅
-- [x] Clean file structure
-- [x] Documentation in `docs/` folder
-- [x] Comprehensive README.md
-- [x] TODO.md with clear roadmap
-- [x] CHANGELOG.md for tracking changes
-- [x] CONTRIBUTING.md guidelines
-- [x] Enhanced .gitignore
-- [x] Removed duplicate/obsolete files
+### 2. Direct Boot Support ✅
+- **Problem**: App didn't start before the user entered their PIN after a reboot.
+- **Solution**: Moved critical storage to **Device Protected Storage**.
+- **Result**: App starts immediately on boot, ensuring protection even before unlock.
+- **Status**: Stable & Tested.
+
+### 3. Offline Lock Logic ✅
+- **Problem**: Expired locks would re-activate if the device was offline (NTP check failed).
+- **Solution**: Logic added to `BlockgroupsActivity` to explicitly clear lock settings upon verified expiration.
+- **Status**: Stable & Tested.
+
+### 4. Website Blocking (Hosts File) ✅
+- **Mechanism**: DNS Sinkholing via `/system/etc/hosts`.
+- **Implementation**:
+    - **Smart Variations**: Automatically blocks `www.`, `m.`, `touch.`, `l.`, `api.`, and country codes (`de.`, `fr.`, etc.) for any added domain.
+    - **IPv6 Support**: Blocks both `127.0.0.1` (IPv4) and `::1` (IPv6).
+    - **Resilience**: Uses `mount -o bind` and `su -mm` (Global Namespace) to ensure blocks are visible to all apps.
+    - **Bypass Prevention**: Automatically disables **Private DNS** (DoT) and kills browsers to flush DNS caches.
+- **Status**: Implemented & Verified.
 
 ---
 
 ## 🚧 In Progress
 
-### Native Android App Structure
-- ✅ Java Activities created (4 files)
-- ✅ XML Layouts designed (8 files)
-- ✅ Material Design theme configured
-- ✅ AndroidManifest.xml configured
-- ⏳ Package Manager integration (next)
-- ⏳ Room database setup (next)
-- ⏳ RecyclerView adapters (next)
+### 1. Fine-tuning Website Blocking
+- **Challenge**: Chrome's aggressive caching and QUIC protocol.
+- **Current Work**: Optimizing the "Browser Killer" and DNS flushing sequence.
+- **Next Step**: Long-term monitoring of block stability.
+
+### 2. OEM Transition Preparation
+- **Goal**: Replace Root commands (`su`) with System APIs (`DevicePolicyManager`, `Knox SDK`) for the final production version.
+- **Current State**: Using Root to simulate these privileges on the prototype device (`SM-A166B`).
 
 ---
 
 ## 📋 Next Steps
 
 ### Immediate (This Week)
-1. **Display Installed Apps**
-   - Query PackageManager
-   - Build app list UI
-   - Filter system apps
-
-2. **Persistent Storage**
-   - Set up Room database
-   - Migrate from web localStorage
-   - Create Entity/DAO classes
-
-3. **App Closing**
-   - Finish on final Continue
-   - Return to home screen
+1. **Stability Testing**: Ensure `mount -o bind` survives deep sleep and aggressive battery optimization.
+2. **User Feedback**: Verify that the "Add Websites" UI is intuitive (Search bar vs. Add button confusion resolved).
 
 ### Short Term (Next 2 Weeks)
-4. **Basic App Blocking**
-   - UsageStatsManager integration
-   - Track app launches
-   - Show block overlay
-
-5. **AccessibilityService**
-   - Request permissions
-   - Detect blocked app launches
-   - Force close with message
-
-### Medium Term (Next Month)
-6. **Website Blocking**
-   - VPN Service implementation
-   - DNS filtering
-   - Browser integration
-
-7. **UI Polish**
-   - Usage statistics
-   - Charts & reports
-   - Animations
+3. **Uninstall Protection**: Implement a mechanism to prevent the app itself from being uninstalled (simulating System App persistence).
+4. **Boot Loop Protection**: Ensure the app doesn't lock the device into a boot loop if a critical system app is accidentally blocked.
 
 ---
 
-## 📁 Current File Structure
+## 📁 Key Files & Architecture
 
-```
-Alpha v2/
-├── app/                                      # Native Android App
-│   ├── src/main/
-│   │   ├── java/com/voidphone/cleanphone/
-│   │   │   ├── WelcomeActivity.java         ✅
-│   │   │   ├── TutorialActivity.java        ✅
-│   │   │   ├── BlockgroupsActivity.java     ✅
-│   │   │   └── GroupConfigActivity.java     ✅
-│   │   ├── res/
-│   │   │   ├── layout/                      ✅ 8 layouts
-│   │   │   ├── drawable/                    ✅ 13 drawables
-│   │   │   ├── values/                      ✅ themes, colors, strings
-│   │   │   └── mipmap/                      ✅ launcher icons
-│   │   └── AndroidManifest.xml              ✅
-│   └── build.gradle                         ✅
-│
-├── web-app/                                  # Web Prototype
-│   ├── index.html                           ✅ Working
-│   ├── app.js                               ✅ Working
-│   ├── style.css                            ✅ Working
-│   ├── manifest.json                        ✅
-│   └── README.md                            ✅
-│
-├── docs/                                     # Documentation
-│   ├── 1 Welcome Screen.png                 ✅
-│   ├── 2 Introduction screen.png            ✅
-│   ├── 3 blockgroups management screen.png  ✅
-│   ├── 4 overlay when clicking on group.png ✅
-│   ├── 5 Pop-up for adding apps.png         ✅
-│   ├── 6 Pop-up for adding websites.png     ✅
-│   ├── Instructions kii.pdf                 ✅
-│   └── Anfangs msg.txt                      ✅
-│
-├── gradle/                                   # Build System
-├── .gradle/                                  # Build cache
-├── .gitignore                                ✅ Enhanced
-├── build.gradle                              ✅
-├── settings.gradle                           ✅
-├── gradlew.bat                               ✅
-├── gradle.properties                         ✅
-│
-├── README.md                                 ✅ Comprehensive
-├── SETUP_ANLEITUNG.md                        ✅ Detailed setup
-├── TODO.md                                   ✅ Task tracking
-├── CHANGELOG.md                              ✅ Version history
-├── CONTRIBUTING.md                           ✅ Dev guidelines
-└── PROJECT_STATUS.md                         ✅ This file
-```
+### Core Logic
+- **`AppGuardian.java`**: The brain. Monitors usage, tracks PIDs, enforces app limits.
+- **`WebsiteBlocker.java`**: The firewall. Manages `/etc/hosts`, mounts, and DNS flushing.
+- **`AppLimitManager.java`**: The accountant. Tracks usage counts and time limits using Device Protected Storage.
 
----
-
-## 🎨 Design System
-
-### Color Palette
-- **Primary:** `#1A0F5C` - Dark Blue
-- **Secondary:** `#2D1B69` - Purple  
-- **Accent:** `#00D4FF` - Cyan
-- **Background:** `#000000` - Black
-- **Text:** `#FFFFFF` - White
-
-### Typography
-- **Headings:** Bold, 24-32sp
-- **Body:** Regular, 16-18sp
-- **Buttons:** Semi-bold, 16sp
-
-### Components
-- Rounded cards (20dp radius)
-- Material Design buttons
-- Custom scrollbars (cyan)
-- Floating action buttons
-- Modal dialogs
+### Utilities
+- **`RootChecker.java`**: Executes shell commands with `su`.
+- **`TrustedTimeProvider.java`**: NTP client for secure time verification.
 
 ---
 
@@ -172,107 +84,14 @@ Alpha v2/
 
 | Layer | Technology | Status |
 |-------|-----------|--------|
-| **Frontend (Web)** | HTML5, CSS3, JavaScript | ✅ Complete |
-| **Native UI** | XML Layouts, Material Design | ✅ Complete |
-| **Logic Layer** | Java (Android SDK) | 🚧 In Progress |
-| **Storage** | LocalStorage (web), Room DB (planned) | 🚧 Partial |
-| **Blocking** | AccessibilityService, VPN (planned) | ⏳ Not Started |
-| **Build** | Gradle | ✅ Complete |
+| **Language** | Java (Android SDK 34) | ✅ Stable |
+| **Privileges** | **ROOT** (Simulating System/OEM) | ✅ Active |
+| **Blocking** | `UsageStats` + `pidof` + `/etc/hosts` | ✅ Active |
+| **Storage** | SharedPreferences (Device Protected) | ✅ Active |
+| **Build** | Gradle 8.5 | ✅ Stable |
 
 ---
 
-## 📊 Statistics
+**Next Review:** December 2025
 
-- **Java Files:** 4
-- **XML Layouts:** 8
-- **Drawable Resources:** 13
-- **Web App Lines:** ~500 (HTML/CSS/JS combined)
-- **Total Project Files:** ~100
-- **Documentation Pages:** 6
-
----
-
-## 🎯 Success Metrics
-
-### Phase 1 ✅
-- [x] All screens functional in web prototype
-- [x] User can create/manage blockgroups
-- [x] Settings persist across sessions
-- [x] Clean, intuitive UI
-
-### Phase 2 🚧 (Current)
-- [ ] Native app shows installed apps
-- [ ] User can select apps to block
-- [ ] Settings saved in Room database
-- [ ] App navigation works end-to-end
-
-### Phase 3 ⏳ (Next)
-- [ ] Apps actually get blocked
-- [ ] Usage limits enforced
-- [ ] Motivational messages shown
-- [ ] Settings lock mechanism works
-
----
-
-## 🚀 Deployment Status
-
-### Development
-- ✅ Local web server running
-- ✅ Can test in Android Emulator
-- ⏳ APK build process (needs Gradle wrapper fix)
-
-### Testing
-- ✅ Web prototype: Tested in Chrome/ExpoGo
-- ⏳ Native app: Not yet tested
-- ⏳ Real device testing: Not yet done
-
-### Production
-- ⏳ Google Play Store: Not planned yet
-- ⏳ APK distribution: TBD
-
----
-
-## 📝 Known Issues
-
-1. **Gradle Wrapper**: Missing `.jar` file - needs fixing before native build
-2. **Web App Caching**: Requires version parameters to force reload
-3. **No Real Blocking Yet**: Web prototype is UI-only
-
----
-
-## 🎓 Lessons Learned
-
-### What Went Well ✅
-- Rapid prototyping with web technologies
-- Clean separation of concerns
-- Iterative development approach
-- Good documentation practices
-
-### What to Improve 🔄
-- Better initial project setup (Gradle wrapper)
-- More consistent file organization from start
-- Earlier testing on real devices
-- Version control from day one
-
----
-
-## 💡 Future Vision
-
-### v1.0 Goals
-- Fully functional app & website blocking
-- Beautiful, polished UI
-- Reliable persistence
-- Good performance
-
-### v2.0+ Ideas
-- Usage statistics & analytics
-- Social accountability features
-- Parent/guardian mode
-- Cross-platform sync
-- iOS version
-
----
-
-**Next Review:** October 26, 2025
-
-*Keep building! 🌊*
+*Cleanphone is becoming a true OS-level digital wellbeing tool.*
