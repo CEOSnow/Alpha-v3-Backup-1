@@ -67,10 +67,13 @@ public class AppLimitManager {
     }
     
     /**
-     * Get start of today (00:00:00)
+     * Get start of today (00:00:00) based on Trusted Time (NTP) if available.
      */
     private static long getTodayStartTime() {
         java.util.Calendar cal = java.util.Calendar.getInstance();
+        // Use Trusted Time instead of System Time to prevent time manipulation
+        cal.setTimeInMillis(TrustedTimeProvider.getCurrentTime());
+        
         cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
         cal.set(java.util.Calendar.MINUTE, 0);
         cal.set(java.util.Calendar.SECOND, 0);
